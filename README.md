@@ -47,7 +47,7 @@ I cleared the BIOS, pulled the GPUs, and tested memory sticks four at a time, th
 
 Three weeks later it came back from a crash with 24 GB of its 56 GB, then went right back to the boot loop.
 
-So I started swapping parts with my other server until only one answer was left. Both CPUs failed the same way, so it wasn't the CPU. The board ran all eight slots on the other server's memory, so it wasn't the board. It was the memory: two of pascal's own sticks wouldn't come up, and I proved one dead in two different boards with two different CPUs. Eight sticks also needed more memory controller voltage than the board's automatic setting gave them, which had made good sticks look bad the whole time.
+So I started swapping parts with my other server until only one answer was left. Both CPUs failed the same way, so it wasn't the CPU. The board ran all eight slots once I mixed in four of the other server's sticks, so it wasn't the board. It was the memory: two of pascal's own sticks wouldn't come up, and I proved one dead in two different boards with two different CPUs. Eight sticks also needed more memory controller voltage than the board's automatic setting gave them, which can make good sticks look bad.
 
 That was about a week of work. It has come up with all of its memory on every boot since, and every boot now checks.
 
