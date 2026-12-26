@@ -13,13 +13,13 @@ Computer Engineering at Georgia Southern. Building computers since I was 11. Atl
 | **MAXIMUS** | RTX 5070 12 GB | Workstation, joins the pool when it's free | writes 142 to 194 tok/s, reads up to 12,000 |
 | **Pantheon** | none | Dell R210 on Proxmox: firewall, scheduler, always-on services | |
 
-The second V100 brings the rack to 108 GB of GPU memory, 96 GB of it HBM2 on used datacenter cards.
+The second V100 brings the main cards to 108 GB of GPU memory, 96 GB of it HBM2 on used datacenter cards.
 
 The network is mine too: an OPNsense firewall running as a VM, a Cisco 2960-X switch with VLANs, and Tailscale tying two cities together.
 
 ## What I've built
 
-**[AUTOGOD](https://github.com/buttaball/autogod)** is my coding agent, written from scratch in Python for models you run yourself. It reads, writes, runs and tests code, hands work to subagents in their own git worktrees, and can undo anything it did. About 98,000 lines, 2,300+ tests and 1,600+ commits since October. I use it every day.
+**[AUTOGOD](https://github.com/buttaball/autogod)** is my coding agent, written from scratch in Python for models you run yourself. It reads, writes, runs and tests code, hands work to subagents in their own git worktrees, and can undo its file changes. About 98,000 lines, 2,300+ tests and 1,600+ commits since October. I use it every day.
 
 **The GPU pool** is the scheduler that makes three machines act like one. Every session, agent and background job goes through it, my own work goes first, and long chats stay on the card that already remembers them. In a three-session test, the median wait for a turn fell from 136 seconds to 19.
 
