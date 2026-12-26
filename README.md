@@ -1,36 +1,50 @@
-Jack Davison Powell
+# Jack Davison Powell
 
-I build self-hosted AI systems on second-hand datacenter hardware. Three inference machines, 192 GB of RAM, 64 GB of HBM, all in my house.
+I run my own AI datacenter at home. Four servers and workstations, old Tesla GPUs, my own scheduler, and my own coding agent on top. It's private, there's no API bill, and I can change any part of it.
 
-Pantheon core: A Proxmox host on a dell r210 rackmount server, running an OPNsense firewall from the router with a custom 2.5gb NIC, going out into a rackmount Cisco switch for VLAN segments, my proxmox box runs containers that are the core of my main AI systems, split evenly across threads so each compute node stays AI only for maximum performance.
+Computer Engineering at Georgia Southern. Building computers since I was 11. Atlanta, GA.
 
-Volta Node: 1x Nvidia Tesla V100 32gb, 64gb of ram, running qwen3.8 flash next at 70t/s writing and 1000t/s reading.
+## The rack
 
-Pascal Node: 2x Nvidia Tesla P100 16gb, 64gb of ram, running 2 more copies of qwen4 35b a3b, 2 slots of 80t/s and 800t/s reading. 1660 Super for speech-to-text and qwen3 0.5B fine tuned for auto prompting.
+| Machine | GPU | Job | Qwen4-35B, measured |
+|---|---|---|---|
+| **volta** | Tesla V100 32 GB, **second V100 32 GB arriving this week** | Main model server | writes 147 to 241 tok/s, reads about 2,700 |
+| **pascal** | 2x Tesla P100 16 GB, GTX 1660 Super | Second model server, 256K context | writes 142 to 152 tok/s, reads about 2,000 |
+| **MAXIMUS** | RTX 5070 12 GB | Workstation, joins the pool when it's free | writes 142 to 194 tok/s, reads up to 12,000 |
+| **Pantheon** | none | Dell R210 on Proxmox: firewall, scheduler, always-on services | |
 
-Maximus Node: 1x Nvidia GeForce RTX 5070 12gb, 64gb of ram, running qwen3.8 flash next at 70t/s and 1800t/s reading
+The second V100 brings the rack to 108 GB of GPU memory, 96 GB of it HBM2 on used datacenter cards.
 
-I have a pool of compute across all 3 nodes just like a real cloud datacenter, built into a queue system where you can use many independent sessions at once, retaining speed and usability in the process. I'm writing my own CUDA kernels for these GPUs, and I built my own disciplined agentic harness that competes with big tech companies. Many people wonder why I don't just use Claude, and the answer is this rack is 100% unlimited, 100% private, and 100% custom systems from scratch. Other people my age aren't able to compete with my experience in building AI systems because consumer cards cost far more per gigabyte of VRAM, and the real limit is VRAM and memory bandwidth, where old datacenter cards with HBM2 still compete with modern cards even though they are a fraction of the price. I have been building computers since I was 11 years old, and I used my experience to build the most cost efficient way to use agentic AI to my advantage.
+The network is mine too: an OPNsense firewall running as a VM, a Cisco 2960-X switch with VLANs, and Tailscale tying two cities together.
 
-Problems I have solved
-Local model took 13.5 s to start answering. Cause was KV-cache reuse, not model size. Now 0.4 s on the same cards.
-X99 board would not map that much GPU memory. Rewrote the BIOS to raise the MMIO bar and enable above-4G decoding.
-Pascal cards were slow at prompt processing. Rebuilt llama.cpp for the P100. 50% faster prefill. Now writing custom CUDA kernels for Volta and Pascal.
-35B model would not fit on one card. Split it across two P100s and found the default that was silently spilling cache to system RAM.
-Agents re-read whole conversations every turn. Built a meter and a guard for it. Biggest hidden cost in a long-running agent.
-Server "crashed" nightly. It was the OOM killer. Tuned memory protection so the box degrades instead of dying.
-Pascal kept dying during idle hours late at night, then wouldn't boot. Diagnosed a bad RAM stick and C-state instability. Now all of my servers are extremely reliable. 
+## What I've built
 
-Expertise
+**[AUTOGOD](https://github.com/buttaball/autogod)** is my coding agent, written from scratch in Python for models you run yourself. It reads, writes, runs and tests code, hands work to subagents in their own git worktrees, and can undo anything it did. About 98,000 lines, 2,300+ tests and 1,600+ commits since October. I use it every day.
 
+**The GPU pool** is the scheduler that makes three machines act like one. Every session, agent and background job goes through it, my own work goes first, and long chats stay on the card that already remembers them. In a three-session test, the median wait for a turn fell from 136 seconds to 19.
 
-Local inference: llama.cpp, CUDA, quantization, multi-GPU splits, old datacenter GPUs.
-Hardware and firmware: multi-GPU builds, BIOS modding, power and thermal limits.
-Infrastructure: Debian, Fedora, Proxmox, systemd, Docker, Tailscale.
-Languages: Python, Bash, JavaScript.
+**Racemakers** is a car-building game in Godot where the parts you pick decide how the engine makes power, heat and revs. Profiling took it from 80 to 145 fps. Private for now.
 
-Currently
+**[claudecraft](https://github.com/buttaball/claudecraft)** is a team of AI agents that build villages, cities and dragons in Minecraft, shaped to fit the land.
 
-Georgia Southern. Building toward AI engineering and autonomous systems, on the self-hosted end where the constraints are latency, VRAM, and no internet.
+Smaller tools: **[handmouse](https://github.com/buttaball/handmouse)** (move the cursor with your finger), **[loose-ends](https://github.com/buttaball/loose-ends)** (a to-do list you share with your AI agents), **[scribe](https://github.com/buttaball/scribe)** (live lecture transcription on your own GPU), **[ssh-mesh](https://github.com/buttaball/ssh-mesh)** (every machine can reach every other one).
 
-📍 Atlanta, GA · ✉️ [email removed]
+## Problems I've solved
+
+**Long chats kept getting re-read from scratch.** On the P100s, that cost over 70 seconds each time. The logs showed the engine saving a full copy of the chat on every step, 22.5 TB in 11 days, until the copies pushed every other chat out of memory. I changed it to save only what's new and keep chats on the SSD. Two 120K+ token chats now trade places in about 1 second, and they survive a restart. That's about 900 lines on top of [Scream-P100](https://github.com/Megla123/Scream-P100) by Megla123.
+
+**Old cards were slow at reading prompts.** I profiled first, then retuned llama.cpp for the P100: 413 to 646 tokens a second, 56% faster.
+
+**Custom CUDA kernels for the V100.** I rewrote two of the slowest kernels in a 35B model, 11% and 27% faster with identical output. The full end-to-end test showed no real speedup, so they stay off. Measuring the whole thing is the only test that counts.
+
+**A desktop board that couldn't see a 32 GB GPU.** I flashed a modified BIOS so it could map that much GPU memory.
+
+**A server that kept dying at night.** It came down to a memory stick and deep CPU sleep states. I fixed both and added a hardware watchdog.
+
+## How I work
+
+I build with AI agents and I'm open about it. I decide what gets made and how it should work, test it on real hardware, and only post numbers I measured.
+
+**Tools:** Python, Bash, CUDA C++, JavaScript, GDScript, llama.cpp, Debian, Fedora, Proxmox, Docker, systemd, OPNsense, Cisco IOS, Tailscale.
+
+[email removed]
