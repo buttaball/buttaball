@@ -56,5 +56,3 @@ That was about a week of work. It has come up with all of its memory on every bo
 I build with AI agents and I'm open about it. I decide what gets made and how it should work, test it on real hardware, and only post numbers I measured.
 
 **Tools:** Python, Bash, CUDA C++, JavaScript, GDScript, llama.cpp, Debian, Fedora, Proxmox, Docker, systemd, OPNsense, Cisco IOS, Tailscale.
-
-[email removed]
