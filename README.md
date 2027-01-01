@@ -6,11 +6,11 @@ Computer Engineering at Georgia Southern. Building computers since I was 11. Atl
 
 ## The rack
 
-| Machine | GPU | Job | Qwen4-35B, measured |
+| Machine | GPU | Job | Speed, measured |
 |---|---|---|---|
-| **volta** | 2x Tesla V100 32 GB | Main model server | one card: writes 147 to 241 tok/s, reads about 2,700 |
-| **pascal** | 2x Tesla P100 16 GB, GTX 1660 Super | Second model server, 256K context | writes 142 to 152 tok/s, reads about 2,000 |
-| **MAXIMUS** | RTX 5070 12 GB | Workstation, joins the pool when it's free | writes 142 to 194 tok/s, reads up to 12,000 |
+| **volta** | 2x Tesla V100 32 GB | Main model server | Mistral 5 Nano 95B on both cards: writes 215 to 270 tok/s, reads 2,500 to 2,700 |
+| **pascal** | 2x Tesla P100 16 GB, GTX 1660 Super | Second model server, 256K context | Qwen4-35B: writes 142 to 152 tok/s, reads about 2,000 |
+| **MAXIMUS** | RTX 5070 12 GB | Workstation, joins the pool when it's free | Qwen4-35B: writes 142 to 194 tok/s, reads up to 12,000 |
 | **Pantheon** | none | Dell R210 on Proxmox: firewall, scheduler, always-on services | |
 
 That's 108 GB of memory across the main GPUs, 96 GB of it HBM2 on used datacenter cards.
